@@ -1,532 +1,154 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OpenClaw Token Cost Calculator</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            min-height: 100vh;
-            color: #fff;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-        
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        
-        .subtitle {
-            color: #8892b0;
-            font-size: 1.1rem;
-        }
-        
-        .calculator-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 30px;
-            margin-bottom: 40px;
-        }
-        
-        .card {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 20px;
-            padding: 30px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        
-        .card h2 {
-            font-size: 1.3rem;
-            margin-bottom: 20px;
-            color: #00d4ff;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #ccd6f6;
-            font-size: 0.9rem;
-        }
-        
-        select, input[type="number"], input[type="range"] {
-            width: 100%;
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.05);
-            color: #fff;
-            font-size: 1rem;
-        }
-        
-        select:focus, input:focus {
-            outline: none;
-            border-color: #00d4ff;
-        }
-        
-        select option {
-            background: #1a1a2e;
-        }
-        
-        .range-container {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-        
-        .range-container input[type="range"] {
-            flex: 1;
-            padding: 0;
-        }
-        
-        .range-value {
-            min-width: 80px;
-            text-align: right;
-            color: #00d4ff;
-            font-weight: bold;
-        }
-        
-        .results {
-            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(123, 44, 191, 0.1));
-        }
-        
-        .result-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        
-        .result-item:last-child {
-            border-bottom: none;
-        }
-        
-        .result-label {
-            color: #8892b0;
-        }
-        
-        .result-value {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #00d4ff;
-        }
-        
-        .result-value.warning {
-            color: #ffd700;
-        }
-        
-        .result-value.danger {
-            color: #ff6b6b;
-        }
-        
-        .result-value.success {
-            color: #4ade80;
-        }
-        
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        
-        .comparison-table th, .comparison-table td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        
-        .comparison-table th {
-            color: #8892b0;
-            font-weight: normal;
-            font-size: 0.85rem;
-        }
-        
-        .comparison-table tr.highlight {
-            background: rgba(0, 212, 255, 0.1);
-        }
-        
-        .comparison-table .savings {
-            color: #4ade80;
-            font-weight: bold;
-        }
-        
-        .tips {
-            margin-top: 40px;
-        }
-        
-        .tip-card {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 15px;
-            border-left: 4px solid #00d4ff;
-        }
-        
-        .tip-card h3 {
-            color: #00d4ff;
-            margin-bottom: 10px;
-            font-size: 1rem;
-        }
-        
-        .tip-card p {
-            color: #8892b0;
-            font-size: 0.9rem;
-            line-height: 1.6;
-        }
-        
-        .preset-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        
-        .preset-btn {
-            padding: 8px 16px;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.05);
-            color: #ccd6f6;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 0.85rem;
-        }
-        
-        .preset-btn:hover {
-            background: rgba(0, 212, 255, 0.2);
-            border-color: #00d4ff;
-            color: #00d4ff;
-        }
-        
-        footer {
-            text-align: center;
-            margin-top: 60px;
-            color: #8892b0;
-            font-size: 0.85rem;
-        }
-        
-        footer a {
-            color: #00d4ff;
-            text-decoration: none;
-        }
-        
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 1.8rem;
-            }
-            
-            .calculator-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .card {
-                padding: 20px;
-            }
-        }
-    </style>
-<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Token Cost Calculator for API and OpenClaw usage | Aether Intel</title>
+<meta name="description" content="Compare monthly AI API spending, check a budget and download a private estimate. Use standard OpenAI and Claude prices or enter custom rates.">
+<link rel="canonical" href="https://ai.quantummerlin.com/resources/token-cost-calculator.html">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1050px;padding:0 5% 4rem;background:#0b0e12;color:#f4f7fa;font:16px/1.5 system-ui; color-scheme:dark}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{padding:20px 0;border-bottom:1px solid #37434b}
+a,nav strong,small{color:#79e0eb}
+small,nav strong{font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;letter-spacing:-.045em;margin:32px 0 8px}
+h2{font-size:1.2rem;margin:0 0 14px}
+p,label,summary{color:#bdcbd3;margin:0 0 16px}
+.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+section{border:1px solid #34404a;background:#141a21;border-radius:18px;padding:clamp(16px,3vw,28px);margin:0 0 16px;min-width:0}
+#result{background:linear-gradient(145deg,#163039,#141a21 65%);overflow-wrap:anywhere}
+#total{font-size:clamp(1.8rem,4vw,3rem);font-weight:700;letter-spacing:-.04em;display:block;font-variant-numeric:tabular-nums}
+input,select,button{font:inherit;min-height:46px;color:inherit;background:#0b1016;border:1px solid #52616d;border-radius:9px;padding:8px}
+input,select{display:block;width:100%;margin-top:5px;color:white}
+label{display:block;font-size:.92rem}
+input,select{font-size:16px}
+input:invalid{border-color:#ffab90}
+button,summary{cursor:pointer}
+button:hover,button:focus-visible{border-color:#79e0eb}
+button:disabled{opacity:.5}
+#presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+#presets button{flex:1;font-size:.88rem}
+#save{background:#84e4e9;color:#081016;font-weight:700;padding-inline:16px}
+#bar{height:9px;background:#d4a65b;border-radius:10px;margin:16px 0;overflow:hidden}
+#share{background:#79e0eb;height:100%}
+#detail .row,#models .row{border-bottom:1px solid #323e47;padding:10px 0}
+#note{color:#f1d39d;margin:16px 0}
+#models button{background:transparent;border:0;color:#79e0eb;padding:0;text-decoration:underline}
+#models b{font-variant-numeric:tabular-nums}
+@media(max-width:760px){.grid{display:block}.pair{gap:10px}body{padding-inline:14px}h1{margin-top:22px}#result{position:relative}#presets button{padding:6px}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🧮 OpenClaw Token Cost Calculator</h1>
-            <p class="subtitle">Estimate your API costs and find the cheapest model for your needs</p>
-        </header>
-        
-        <div class="calculator-grid">
-            <!-- Input Card -->
-            <div class="card">
-                <h2>📊 Your Usage</h2>
-                
-                <div class="form-group">
-                    <label>Quick Presets</label>
-                    <div class="preset-buttons">
-                        <button class="preset-btn" onclick="setPreset('light')">Light Use</button>
-                        <button class="preset-btn" onclick="setPreset('moderate')">Moderate</button>
-                        <button class="preset-btn" onclick="setPreset('heavy')">Heavy</button>
-                        <button class="preset-btn" onclick="setPreset('24/7')">24/7 Agent</button>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label>Model</label>
-                    <select id="model" onchange="calculate()">
-                        <optgroup label="Anthropic Claude">
-                            <option value="claude-opus-4">Claude Opus 4 (Most Capable)</option>
-                            <option value="claude-sonnet-4" selected>Claude Sonnet 4 (Balanced)</option>
-                            <option value="claude-haiku">Claude Haiku 3.5 (Fast & Cheap)</option>
-                        </optgroup>
-                        <optgroup label="OpenAI GPT">
-                            <option value="gpt-4">GPT-4 (Capable)</option>
-                            <option value="gpt-4-turbo">GPT-4 Turbo (Faster)</option>
-                            <option value="gpt-4o-mini">GPT-4o Mini (Cheapest)</option>
-                            <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Budget)</option>
-                        </optgroup>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label>API Calls per Day</label>
-                    <div class="range-container">
-                        <input type="range" id="callsPerDay" min="10" max="10000" value="500" oninput="updateRangeValue('callsPerDay', 'callsValue'); calculate()">
-                        <span class="range-value" id="callsValue">500</span>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label>Average Tokens per Call (Input)</label>
-                    <div class="range-container">
-                        <input type="range" id="tokensPerCall" min="100" max="10000" value="2000" step="100" oninput="updateRangeValue('tokensPerCall', 'tokensValue'); calculate()">
-                        <span class="range-value" id="tokensValue">2,000</span>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label>Average Output Tokens per Call</label>
-                    <div class="range-container">
-                        <input type="range" id="outputTokens" min="50" max="5000" value="500" step="50" oninput="updateRangeValue('outputTokens', 'outputValue'); calculate()">
-                        <span class="range-value" id="outputValue">500</span>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label>Days per Month</label>
-                    <input type="number" id="daysPerMonth" value="30" min="1" max="31" onchange="calculate()">
-                </div>
-            </div>
-            
-            <!-- Results Card -->
-            <div class="card results">
-                <h2>💰 Cost Estimate</h2>
-                
-                <div class="result-item">
-                    <span class="result-label">Daily Cost</span>
-                    <span class="result-value" id="dailyCost">$3.00</span>
-                </div>
-                
-                <div class="result-item">
-                    <span class="result-label">Weekly Cost</span>
-                    <span class="result-value" id="weeklyCost">$21.00</span>
-                </div>
-                
-                <div class="result-item">
-                    <span class="result-label">Monthly Cost</span>
-                    <span class="result-value" id="monthlyCost">$90.00</span>
-                </div>
-                
-                <div class="result-item">
-                    <span class="result-label">Tokens per Day</span>
-                    <span class="result-value" id="tokensPerDay">1,000,000</span>
-                </div>
-                
-                <div class="result-item">
-                    <span class="result-label">Cost Rating</span>
-                    <span class="result-value" id="costRating">Moderate</span>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Model Comparison -->
-        <div class="card">
-            <h2>📈 Model Comparison (Same Usage)</h2>
-            <p style="color: #8892b0; margin-bottom: 20px;">See how much you'd pay with different models</p>
-            
-            <table class="comparison-table">
-                <thead>
-                    <tr>
-                        <th>Model</th>
-                        <th>Daily</th>
-                        <th>Monthly</th>
-                        <th>vs Selected</th>
-                    </tr>
-                </thead>
-                <tbody id="comparisonBody">
-                    <!-- Filled by JavaScript -->
-                </tbody>
-            </table>
-        </div>
-        
-        <!-- Tips -->
-        <div class="tips">
-            <h2 style="margin-bottom: 20px; color: #00d4ff;">💡 Cost-Saving Tips</h2>
-            
-            <div class="tip-card">
-                <h3>🎯 Use the Right Model for the Task</h3>
-                <p>Most agent tasks don't need Opus or GPT-4. Use Sonnet or GPT-4o Mini for routine operations. Switch to premium models only for complex reasoning tasks.</p>
-            </div>
-            
-            <div class="tip-card">
-                <h3>📊 Enable Memory Compression</h3>
-                <p>OpenClaw's default memory sends full conversation history. Enable compression to reduce token usage by 50-70%.</p>
-            </div>
-            
-            <div class="tip-card">
-                <h3>🛑 Set Budget Caps</h3>
-                <p>Add a daily spend limit in your config to prevent runaway agents. A $10 cap could save you from a $200 surprise bill.</p>
-            </div>
-            
-            <div class="tip-card">
-                <h3>🔄 Implement Caching</h3>
-                <p>Enable response caching for repeated queries. This can save 10-30% on tokens for common operations.</p>
-            </div>
-        </div>
-        
-        <footer>
-            <p>Built for the OpenClaw community • Pricing updated 2024 • <a href="https://openai.com/pricing" target="_blank">OpenAI Pricing</a> • <a href="https://anthropic.com/pricing" target="_blank">Anthropic Pricing</a></p>
-            <p style="margin-top: 10px;">⚠️ Estimates are approximate. Actual costs vary based on exact token counts and provider pricing changes.</p>
-        </footer>
-    </div>
-    
-    <script>
-        // Pricing data (per 1M tokens)
-        const pricing = {
-            'claude-opus-4': { input: 15.00, output: 75.00, name: 'Claude Opus 4' },
-            'claude-sonnet-4': { input: 3.00, output: 15.00, name: 'Claude Sonnet 4' },
-            'claude-haiku': { input: 0.80, output: 4.00, name: 'Claude Haiku 3.5' },
-            'gpt-4': { input: 30.00, output: 60.00, name: 'GPT-4' },
-            'gpt-4-turbo': { input: 10.00, output: 30.00, name: 'GPT-4 Turbo' },
-            'gpt-4o-mini': { input: 0.15, output: 0.60, name: 'GPT-4o Mini' },
-            'gpt-3.5-turbo': { input: 0.50, output: 1.50, name: 'GPT-3.5 Turbo' }
-        };
-        
-        const presets = {
-            'light': { calls: 50, inputTokens: 1000, outputTokens: 300 },
-            'moderate': { calls: 500, inputTokens: 2000, outputTokens: 500 },
-            'heavy': { calls: 2000, inputTokens: 3000, outputTokens: 1000 },
-            '24/7': { calls: 5000, inputTokens: 2000, outputTokens: 800 }
-        };
-        
-        function setPreset(name) {
-            const preset = presets[name];
-            document.getElementById('callsPerDay').value = preset.calls;
-            document.getElementById('tokensPerCall').value = preset.inputTokens;
-            document.getElementById('outputTokens').value = preset.outputTokens;
-            updateRangeValue('callsPerDay', 'callsValue');
-            updateRangeValue('tokensPerCall', 'tokensValue');
-            updateRangeValue('outputTokens', 'outputValue');
-            calculate();
-        }
-        
-        function updateRangeValue(inputId, displayId) {
-            const value = document.getElementById(inputId).value;
-            document.getElementById(displayId).textContent = parseInt(value).toLocaleString();
-        }
-        
-        function calculate() {
-            const model = document.getElementById('model').value;
-            const callsPerDay = parseInt(document.getElementById('callsPerDay').value);
-            const tokensPerCall = parseInt(document.getElementById('tokensPerCall').value);
-            const outputTokens = parseInt(document.getElementById('outputTokens').value);
-            const daysPerMonth = parseInt(document.getElementById('daysPerMonth').value);
-            
-            const modelPrice = pricing[model];
-            
-            // Calculate tokens
-            const totalInputTokens = callsPerDay * tokensPerCall;
-            const totalOutputTokens = callsPerDay * outputTokens;
-            const totalTokens = totalInputTokens + totalOutputTokens;
-            
-            // Calculate costs
-            const dailyInputCost = (totalInputTokens / 1000000) * modelPrice.input;
-            const dailyOutputCost = (totalOutputTokens / 1000000) * modelPrice.output;
-            const dailyCost = dailyInputCost + dailyOutputCost;
-            const weeklyCost = dailyCost * 7;
-            const monthlyCost = dailyCost * daysPerMonth;
-            
-            // Update display
-            document.getElementById('dailyCost').textContent = '$' + dailyCost.toFixed(2);
-            document.getElementById('weeklyCost').textContent = '$' + weeklyCost.toFixed(2);
-            document.getElementById('monthlyCost').textContent = '$' + monthlyCost.toFixed(2);
-            document.getElementById('tokensPerDay').textContent = totalTokens.toLocaleString();
-            
-            // Cost rating
-            const ratingEl = document.getElementById('costRating');
-            if (dailyCost < 1) {
-                ratingEl.textContent = '✅ Low';
-                ratingEl.className = 'result-value success';
-            } else if (dailyCost < 10) {
-                ratingEl.textContent = '⚡ Moderate';
-                ratingEl.className = 'result-value warning';
-            } else {
-                ratingEl.textContent = '⚠️ High';
-                ratingEl.className = 'result-value danger';
-            }
-            
-            // Color coding for costs
-            const dailyEl = document.getElementById('dailyCost');
-            const monthlyEl = document.getElementById('monthlyCost');
-            
-            if (monthlyCost > 100) {
-                monthlyEl.className = 'result-value danger';
-            } else if (monthlyCost > 50) {
-                monthlyEl.className = 'result-value warning';
-            } else {
-                monthlyEl.className = 'result-value success';
-            }
-            
-            // Update comparison table
-            updateComparison(model, callsPerDay, tokensPerCall, outputTokens, daysPerMonth);
-        }
-        
-        function updateComparison(selectedModel, calls, inputTokens, outputTokens, days) {
-            const tbody = document.getElementById('comparisonBody');
-            tbody.innerHTML = '';
-            
-            const selectedPrice = pricing[selectedModel];
-            const selectedDailyCost = ((calls * inputTokens / 1000000) * selectedPrice.input) + 
-                                       ((calls * outputTokens / 1000000) * selectedPrice.output);
-            
-            for (const [key, data] of Object.entries(pricing)) {
-                const dailyCost = ((calls * inputTokens / 1000000) * data.input) + 
-                                  ((calls * outputTokens / 1000000) * data.output);
-                const monthlyCost = dailyCost * days;
-                const savings = selectedDailyCost - dailyCost;
-                
-                const tr = document.createElement('tr');
-                if (key === selectedModel) {
-                    tr.className = 'highlight';
-                }
-                
-                tr.innerHTML = `
-                    <td>${data.name}${key === selectedModel ? ' ✓' : ''}</td>
-                    <td>$${dailyCost.toFixed(2)}</td>
-                    <td>$${monthlyCost.toFixed(2)}</td>
-                    <td class="${savings > 0 ? 'savings' : ''}">${savings > 0 ? '-$' + (savings * days).toFixed(2) : savings < 0 ? '+$' + Math.abs(savings * days).toFixed(2) : '—'}</td>
-                `;
-                
-                tbody.appendChild(tr);
-            }
-        }
-        
-        // Initial calculation
-        calculate();
-    </script>
-</body>
-</html>
+<nav><strong>Aether Intel</strong><a href="../resources.html">All resources</a></nav>
+<main>
+<h1>AI token cost calculator</h1>
+<p>Plan a month of API calls for OpenClaw or your own app. All prices are in USD.</p>
+<noscript>Enable JavaScript to calculate costs on this device.</noscript>
+<div class="grid">
+<section>
+<h2>Usage per active day</h2>
+<div id="presets" aria-label="Example workloads"></div>
+<label>Model<select id="model"></select></label>
+<div class="pair" id="prices" hidden style="display:none">
+<label>Input $ / 1M<input type="number" id="ri" min="0" max="100000" step="any" required value="1"></label>
+<label>Output $ / 1M<input type="number" id="ro" min="0" max="100000" step="any" required value="5"></label>
+</div>
+<p id="rates"></p>
+<div class="pair">
+<label>Calls per day<input id="calls" type="number" inputmode="numeric" required min="0" max="100000000" value="500"></label>
+<label>Days per month<input id="days" type="number" inputmode="numeric" required min="1" max="31" value="30"></label>
+<label>Input tokens / call<input id="tin" type="number" inputmode="numeric" required min="0" max="10000000" value="2000"></label>
+<label>Output tokens / call<input id="tout" type="number" inputmode="numeric" required min="0" max="10000000" value="500"></label>
+</div>
+<label>Monthly budget in USD (optional)<input id="budget" type="number" inputmode="decimal" min="0" max="1000000000000" step=".01" placeholder="Enter a limit"></label>
+<a href="#result">View estimate ↓</a>
+</section>
+<section id="result">
+<small>Monthly estimate · USD</small>
+<div aria-live="polite"><output id="total"></output><p id="note"></p></div>
+<div id="breakdown">
+<div id="bar" aria-hidden="true"><div id="share"></div></div>
+<div id="detail"></div>
+<p id="tip" style="margin-top:20px"></p>
+</div>
+<button id="save">Download estimate</button>
+</section>
+</div>
+<section><h2>Compare monthly costs</h2>
+<p>Choose a model below to use its rates. Token counts are held constant. The same text can use different numbers of tokens across models.</p>
+<div id="models"></div></section>
+<section><h2>How we calculate your estimate</h2>
+<p>Multiply input and output tokens by their respective rates, add the two amounts and divide by one million. Multiply by calls per day and active days per month. Count every call in an agent workflow, including retries.</p>
+<p>Standard text rates checked 14 December 2026 against <a href="https://developers.openai.com/api/docs/pricing/">OpenAI</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic</a>. Prices can change. Check your provider for long contexts, caching, batch discounts, tools, taxes and other charges excluded here.</p>
+<p>Calculations stay in this tab. Download a copy before closing it. A budget here only compares costs and cannot stop charges.</p>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const models=[
+ ['GPT-6 Luna',.1,.5],['GPT-6.1 Terra',1,5],['GPT-6.2 Sol',2,10],['GPT-6.3 Astra',8,40],
+ ['Claude Haiku 4.5',1,5],['Claude Sonnet 4.6',3,15],['Claude Opus 4.6',5,25]
+];
+const picker=el('model');
+for(const [name] of models) picker.add(new Option(name,name));
+picker.add(new Option('Custom rates','custom'));
+picker.selectedIndex=1;
+for(const [name,c,i,o] of [['Light',50,1000,300],['Moderate',500,2000,500],['Heavy',2000,3000,1000],['24/7',5000,2000,800]]){
+ const btn=document.createElement('button');
+ btn.textContent=name;
+ btn.onclick=()=>{el('calls').value=c;el('tin').value=i;el('tout').value=o;render()};
+ el('presets').append(btn);
+}
+const usd=n=>n>0&&n<.005?'<$0.005':n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+function row(parent,title,amount,index){
+ const line=document.createElement('div'),label=document.createElement(index===undefined?'span':'button'),cost=document.createElement('b');
+ line.className='row';
+ label.textContent=title;
+ if(index!==undefined) label.onclick=()=>{picker.selectedIndex=index;render();el('result').scrollIntoView();picker.focus({preventScroll:true})};
+ cost.textContent=usd(amount);
+ line.append(label,cost);el(parent).append(line);
+}
+function render(){
+ const custom=picker.value==='custom';
+ el('prices').hidden=!custom;
+ el('prices').style.display=custom?'grid':'none';
+ const num=id=>el(id).valueAsNumber;
+ const [name,ri,ro]=custom?['Custom',num('ri'),num('ro')]:models[picker.selectedIndex];
+ el('rates').textContent=custom?'Enter USD per million tokens.':'Per million tokens · $'+ri+' in / $'+ro+' out';
+ el('detail').textContent=el('models').textContent='';
+ const error=Array.from(document.querySelectorAll('input')).find(x=>(custom||!el('prices').contains(x))&&!x.validity.valid);
+ el('save').disabled=el('breakdown').hidden=!!error;
+ if(error){
+  el('total').textContent='Check entry';
+  el('note').textContent=error.parentNode.textContent+' · '+error.validationMessage;
+  el('models').textContent='Correct the highlighted field to compare costs.';
+  return;
+ }
+ const calls=num('calls'),days=num('days'),i=num('tin'),o=num('tout'),budget=num('budget');
+ const input=calls*days*i/1e6,output=calls*days*o/1e6;
+ const a=input*ri,b=output*ro,total=a+b;
+ el('total').textContent=usd(total);
+ const delta=Number((budget-total).toFixed(10));
+ el('note').textContent=name+' · '+days+' days'+(isNaN(budget)?'':delta===0?' · At budget':' · '+usd(Math.abs(delta))+(delta<0?' over budget':' remaining'));
+ el('bar').hidden=!total;
+ el('share').style.width=(total?100*a/total:0)+'%';
+ const lines=[['Monthly input',a],['Monthly output',b],['Per active day',total/days],['Seven active days',total*7/days]];
+ for(const line of lines)row('detail',...line);
+ el('tip').textContent=total?'Using 20% fewer '+(a>b?'input':'output')+' tokens would save about '+usd(.2*Math.max(a,b))+' per month.':'No billable tokens at these settings.';
+ const list=models.map(([title,x,y],idx)=>[title,input*x+output*y,idx]);
+ if(custom)list.push([name,total,models.length]);
+ list.sort((x,y)=>x[1]-y[1]);
+ for(const [title,sum,idx] of list)row('models',title+(idx===picker.selectedIndex?' ✓':''),sum,idx);
+ el('save').onclick=()=>{
+ const report=['Aether Intel | API estimate (USD)',name,'Rates per million (input / output): '+ri+' / '+ro,'Calls per day: '+calls,'Active days: '+days,'Tokens per call (input / output): '+i+' / '+o,'Monthly estimate: '+usd(total),...lines.map(([k,v])=>k+': '+usd(v)),isNaN(budget)?'':'Budget: '+usd(budget)+' | '+el('note').textContent,'Monthly comparison',...list.map(([k,v])=>k+': '+usd(v)), 'Standard text only. Preset rates checked 14 Dec 2026. Excludes additional fees and discounts.'].join('\n');
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([report],{type:'text/plain'}));link.download='api-estimate.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ };
+}
+document.addEventListener('input',render);
+picker.addEventListener('change',render);
+render();
+</script>
+</body></html>
